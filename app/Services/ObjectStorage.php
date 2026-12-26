@@ -37,6 +37,11 @@ class ObjectStorage
 
     public static function put(string $path, string $data, string $contentType): array
     {
+        if (! getenv('EMERGENT_STORAGE_KEY') && \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql') {
+            \Illuminate\Support\Facades\DB::table('stored_files')->updateOrInsert(['path' => $path], ['content' => base64_encode($data)]);
+
+            return ['path' => $path];
+        }
         if ($local = self::localFile($path)) {
             File::ensureDirectoryExists(dirname($local));
             File::put($local, $data);
@@ -77,6 +82,14 @@ class ObjectStorage
 
     public static function get(string $path): string
     {
+        if (! getenv('EMERGENT_STORAGE_KEY') && \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql') {
+            $content = \Illuminate\Support\Facades\DB::table('stored_files')->where('path', $path)->value('content');
+            if ($content === null) {
+                throw new RuntimeException('Stored file not found');
+            }
+
+            return base64_decode($content);
+        }
         if ($local = self::localFile($path)) {
             if (! File::exists($local)) {
                 throw new RuntimeException('Stored file not found');
