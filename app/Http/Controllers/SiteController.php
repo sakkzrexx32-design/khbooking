@@ -12,7 +12,7 @@ class SiteController extends Controller
 {
     public function home()
     {
-        return view('home', ['villas' => Villa::with('photos')->where('is_active', true)->orderBy('price_per_night')->take(3)->get()]);
+        return view('home', ['villas' => Villa::with('photos')->where('is_active', true)->latest()->get()]);
     }
 
     public function villas()
