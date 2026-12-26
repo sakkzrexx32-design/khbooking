@@ -27,7 +27,7 @@ class BookingController extends Controller
             'months' => $this->months(),
             'topVillas' => Villa::select('villas.id', 'villas.name')
                 ->join('bookings', 'bookings.villa_id', '=', 'villas.id')->where('bookings.status', 'confirmed')
-                ->selectRaw('count(*) as bookings_count, sum(datediff(check_out, check_in)) as nights, sum(total_price) as income')
+                ->selectRaw('count(*) as bookings_count, sum(' . (Booking::query()->getConnection()->getDriverName() === 'pgsql' ? 'check_out::date - check_in::date' : 'datediff(check_out, check_in)') . ') as nights, sum(total_price) as income')
                 ->groupBy('villas.id', 'villas.name')->orderByDesc('nights')->limit(5)->get(),
         ]);
     }
@@ -36,9 +36,9 @@ class BookingController extends Controller
     {
         $start = now()->startOfMonth()->subMonths(5);
         $income = Booking::where('status', 'confirmed')->where('check_in', '>=', $start->toDateString())
-            ->selectRaw("date_format(check_in, '%Y-%m') as m, sum(total_price) as v")->groupBy('m')->pluck('v', 'm');
+            ->selectRaw("" . (Booking::query()->getConnection()->getDriverName() === 'pgsql' ? "to_char(check_in, 'YYYY-MM')" : "date_format(check_in, '%Y-%m')") . " as m, sum(total_price) as v")->groupBy('m')->pluck('v', 'm');
         $deposits = Booking::where('deposit_paid_at', '>=', $start)
-            ->selectRaw("date_format(deposit_paid_at, '%Y-%m') as m, sum(deposit_amount) as v")->groupBy('m')->pluck('v', 'm');
+            ->selectRaw("" . (Booking::query()->getConnection()->getDriverName() === 'pgsql' ? "to_char(deposit_paid_at, 'YYYY-MM')" : "date_format(deposit_paid_at, '%Y-%m')") . " as m, sum(deposit_amount) as v")->groupBy('m')->pluck('v', 'm');
 
         return collect(range(0, 5))->map(function ($i) use ($start, $income, $deposits) {
             $m = $start->copy()->addMonths($i);
