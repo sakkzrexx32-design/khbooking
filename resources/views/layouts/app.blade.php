@@ -14,7 +14,9 @@
     <a href="{{ route('home') }}" class="brand" data-testid="brand-link">KH<span>BOOKING</span></a>
     <nav>
         <a href="{{ route('villas.index') }}" data-testid="nav-villas">{{ __('Villas') }}</a>
-        <a href="{{ route('bookings.lookup') }}" data-testid="nav-my-booking">{{ __('My booking') }}</a>
+        @unless (auth()->user()?->is_admin)
+            <a href="{{ route('bookings.lookup') }}" data-testid="nav-my-booking">{{ __('My booking') }}</a>
+        @endunless
         @auth
             @if (auth()->user()->is_admin)
                 <a href="{{ route('admin.dashboard') }}" data-testid="nav-admin-bookings">{{ __('Bookings') }}</a>
@@ -38,6 +40,10 @@
     </nav>
 </header>
 
+@unless (request()->routeIs('home'))
+    <a href="{{ route('home') }}" class="mini" style="display:inline-block;margin:24px clamp(20px,5vw,72px) 0;padding:10px 18px;font-size:14px;text-decoration:none" data-testid="back-to-home">← {{ __('Back to home') }}</a>
+@endunless
+
 @if (session('success'))
     <div class="flash ok" data-testid="flash-success">{{ session('success') }}</div>
 @endif
@@ -54,7 +60,9 @@
     </div>
     <div class="footer-links">
         <a href="{{ route('villas.index') }}">{{ __('Villas') }}</a>
-        <a href="{{ route('bookings.lookup') }}">{{ __('My booking') }}</a>
+        @unless (auth()->user()?->is_admin)
+            <a href="{{ route('bookings.lookup') }}">{{ __('My booking') }}</a>
+        @endunless
         <a href="{{ route('login') }}" data-testid="footer-login-link">{{ __('Log in') }}</a>
     </div>
 </footer>

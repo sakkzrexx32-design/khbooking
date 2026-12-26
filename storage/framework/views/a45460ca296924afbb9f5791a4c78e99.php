@@ -14,7 +14,9 @@
     <a href="<?php echo e(route('home')); ?>" class="brand" data-testid="brand-link">KH<span>BOOKING</span></a>
     <nav>
         <a href="<?php echo e(route('villas.index')); ?>" data-testid="nav-villas"><?php echo e(__('Villas')); ?></a>
-        <a href="<?php echo e(route('bookings.lookup')); ?>" data-testid="nav-my-booking"><?php echo e(__('My booking')); ?></a>
+        <?php if (! (auth()->user()?->is_admin)): ?>
+            <a href="<?php echo e(route('bookings.lookup')); ?>" data-testid="nav-my-booking"><?php echo e(__('My booking')); ?></a>
+        <?php endif; ?>
         <?php if(auth()->guard()->check()): ?>
             <?php if(auth()->user()->is_admin): ?>
                 <a href="<?php echo e(route('admin.dashboard')); ?>" data-testid="nav-admin-bookings"><?php echo e(__('Bookings')); ?></a>
@@ -38,6 +40,10 @@
     </nav>
 </header>
 
+<?php if (! (request()->routeIs('home'))): ?>
+    <a href="<?php echo e(route('home')); ?>" class="mini" style="display:inline-block;margin:24px clamp(20px,5vw,72px) 0;padding:10px 18px;font-size:14px;text-decoration:none" data-testid="back-to-home">← <?php echo e(__('Back to home')); ?></a>
+<?php endif; ?>
+
 <?php if(session('success')): ?>
     <div class="flash ok" data-testid="flash-success"><?php echo e(session('success')); ?></div>
 <?php endif; ?>
@@ -54,7 +60,9 @@
     </div>
     <div class="footer-links">
         <a href="<?php echo e(route('villas.index')); ?>"><?php echo e(__('Villas')); ?></a>
-        <a href="<?php echo e(route('bookings.lookup')); ?>"><?php echo e(__('My booking')); ?></a>
+        <?php if (! (auth()->user()?->is_admin)): ?>
+            <a href="<?php echo e(route('bookings.lookup')); ?>"><?php echo e(__('My booking')); ?></a>
+        <?php endif; ?>
         <a href="<?php echo e(route('login')); ?>" data-testid="footer-login-link"><?php echo e(__('Log in')); ?></a>
     </div>
 </footer>
