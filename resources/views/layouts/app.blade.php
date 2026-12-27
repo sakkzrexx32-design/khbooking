@@ -61,7 +61,7 @@
     <div class="footer-links">
         
         @unless (auth()->user()?->is_admin)
-            <a href="{{ route('bookings.lookup') }}">{{ __('My booking') }}</a>
+            
         @endunless
         
     </div>
