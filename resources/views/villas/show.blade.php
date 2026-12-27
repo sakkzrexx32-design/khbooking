@@ -35,7 +35,15 @@
         @include('partials.calendar')
     </div>
 
-    <form method="POST" action="{{ route('bookings.store', $villa) }}" class="panel" data-testid="booking-form">
+    @guest
+    <div class="panel">
+        <h2>{{ __('Request this villa') }}</h2>
+        <p class="hint">{{ __('Please log in to book this villa.') }}</p>
+        <a href="{{ url('/login') }}" class="btn full">{{ __('Log in to book') }}</a>
+    </div>
+    @endguest
+
+    <form method="POST" action="{{ route('bookings.store', $villa) }}" class="panel" @guest style="display:none" @endguest data-testid="booking-form">
         @csrf
         <h2>{{ __('Request this villa') }}</h2>
         @if ($errors->any())
