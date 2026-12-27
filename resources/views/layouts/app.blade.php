@@ -59,11 +59,11 @@
         <p>{{ __('Party villa booking across Cambodia.') }}</p>
     </div>
     <div class="footer-links">
-        <a href="{{ route('villas.index') }}">{{ __('Villas') }}</a>
+        
         @unless (auth()->user()?->is_admin)
             <a href="{{ route('bookings.lookup') }}">{{ __('My booking') }}</a>
         @endunless
-        <a href="{{ route('login') }}" data-testid="footer-login-link">{{ __('Log in') }}</a>
+        
     </div>
 </footer>
 </body>
