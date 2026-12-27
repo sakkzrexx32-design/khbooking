@@ -14,6 +14,9 @@ class BookingController extends Controller
     public function store(Request $request, Villa $villa)
     {
         abort_unless($villa->is_active, 404);
+        if (auth()->guest()) {
+            return redirect()->guest('/login');
+        }
 
         $data = $request->validate([
             'guest_name' => ['required', 'string', 'max:120'],
