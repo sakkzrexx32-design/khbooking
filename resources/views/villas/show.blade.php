@@ -90,7 +90,7 @@
     function rangeTaken(from, to) { for (var d = from; d < to; d = next(d)) { if (booked[d]) return true; } return false; }
 
     function render() {
-        if (a.value) b.min = next(a.value);
+        if (a.value && b.min !== next(a.value)) b.min = next(a.value);
         var nights = Math.round((new Date(b.value) - new Date(a.value)) / 86400000);
         var taken = nights > 0 && rangeTaken(a.value, b.value);
         out.textContent = taken ? out.dataset.taken : nights > 0
